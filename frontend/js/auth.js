@@ -49,6 +49,29 @@ function handleLogin(event) {
     });
 }
 
+function applyLoginPageContext() {
+    const titleEl = document.getElementById("loginTitle");
+    const subtitleEl = document.getElementById("loginSubtitle");
+
+    if (!titleEl) return; // not on login page
+
+    const params = new URLSearchParams(window.location.search || "");
+    const roleParam = (params.get("role") || "").toLowerCase().trim();
+    const allowed = new Set(["student", "staff", "admin"]);
+
+    let role = allowed.has(roleParam)
+        ? roleParam
+        : (localStorage.getItem("loginRole") || "").toLowerCase().trim();
+
+    if (!allowed.has(role)) role = "";
+    if (role) localStorage.setItem("loginRole", role);
+
+    const roleLabel = role ? role.charAt(0).toUpperCase() + role.slice(1) : "SRMS";
+    titleEl.textContent = role ? `${roleLabel} Login` : "SRMS Login";
+    if (subtitleEl) subtitleEl.textContent = "Student Record Management System";
+    document.title = role ? `${roleLabel} Login - SRMS` : "SRMS - Login";
+}
+
 function redirectUserByRole(role) {
     switch(role.toLowerCase()) {
         case 'student':
@@ -144,3 +167,5 @@ function showProfile() {
             alert(`Profile\nUsername: ${username}\nRole: ${role}`);
         });
 }
+
+document.addEventListener("DOMContentLoaded", applyLoginPageContext);
